@@ -1,0 +1,164 @@
+Produkt-Spezifikation: Generischer CSV Dashboard Visualizer
+
+Version: 1.0
+Konzept: Ein "Drag & Drop" Analytics-Tool, das lokale CSV- oder ZIP-Dateien im Browser verarbeitet und in ein interaktives, modernes Dashboard umwandelt.
+
+1. Der Workflow (User Journey)
+
+Start-Zustand (Empty State): Der Nutzer sieht eine saubere, weiße Oberfläche mit einer großen, gestrichelten "Drop Zone" in der Mitte.
+
+Text: "CSV oder ZIP hier ablegen".
+
+Daten-Ingest: Der Nutzer zieht eine Datei (z.B. Search-Console-Export.zip oder umsatz.csv) in die Zone.
+
+Parsing & Erkennung:
+
+Das System entpackt ZIPs (via JSZip).
+
+Es analysiert die CSV-Header (via PapaParse).
+
+Es erkennt automatisch Datentypen: Datum (Zeitreihe), Metrik (Zahlen), Dimension (Kategorien wie Gerät/Land).
+
+Dashboard Rendering: Die Drop-Zone verschwindet und das Dashboard wird basierend auf dem definierten "Doenerfreund-Layout" gerendert.
+
+2. Layout & Design System
+
+Das Design folgt strikt dem entwickelten "Clean Card UI" Schema basierend auf Tailwind CSS.
+
+Farbschema & Typografie
+
+Hintergrund: #f3f4f6 (Light Gray für Kontrast zu den Cards).
+
+Cards: Weiß, rounded-8px, shadow-md, Padding 20px.
+
+Font: System Sans-Serif (Segoe UI, Roboto, Helvetica).
+
+Daten-Farben (Automatische Zuweisung):
+
+Primäre Metrik (z.B. Klicks): Blau (#3b82f6)
+
+Sekundäre Metrik (z.B. CTR): Orange (#f97316)
+
+Tertiäre Metrik (z.B. Impressionen): Lila (#a855f7)
+
+Trends: Jeweilige Farbe in dunklerem Ton + gestrichelt.
+
+Struktur des Dashboards
+
+Das Grid ist responsive (Mobile First -> Desktop Grid).
+
+Global Header:
+
+Titel der Datenquelle (Dateiname).
+
+Status "Datenstand" (Letztes Datum im Datensatz).
+
+Control Bar (Sticky oder Top):
+
+Filter-Container (Grauer Hintergrund, abgerundet).
+
+Date-Range Picker (Von - Bis).
+
+Granularitäts-Toggle (Tag | Woche | Monat).
+
+Reset-Button.
+
+KPI Grid (Top Row):
+
+4 Karten nebeneinander (Desktop).
+
+Jede Karte zeigt: Summe oder Durchschnitt, Label, Mini-Sparkline oder %-Anteil (wenn anwendbar).
+
+Main Chart Section (Hero):
+
+Große Karte über volle Breite.
+
+Beinhaltet das Haupt-Zeitreihendiagramm.
+
+Detail Grid (Bottom Row):
+
+2 Karten nebeneinander (50/50 Split).
+
+Links: Top 5 Balkendiagramm (Ranking).
+
+Rechts: Donut Chart (Verteilung).
+
+3. Kern-Funktionalitäten
+
+A. Drag & Drop Engine
+
+ZIP-Handling: Wenn ein ZIP hochgeladen wird, sucht das System nach bekannten Mustern (z.B. Search Console Dateinamen wie Datum.csv, Geraete.csv) und verknüpft diese.
+
+Single CSV: Wenn nur eine CSV kommt, versucht das System, Zeitreihen und Kategorien aus einer Datei zu lesen.
+
+B. Das "Ghosting" Chart System (Advanced Interactivity)
+
+Das Herzstück ist der Haupt-Graph (Chart.js). Er muss folgende Logik implementieren:
+
+Multi-Axis Support: Unterstützung für linke Y-Achse (absolute Zahlen) und rechte Y-Achse (Prozentwerte/CTR).
+
+Trend-Berechnung: Automatische Berechnung einer linearen Regression für jede sichtbare Metrik.
+
+Interaktive Legende (Ghosting Toggle):
+
+Klick auf Legende: Die Linie wird nicht ausgeblendet.
+
+Effekt: Die Linie wird auf opacity: 0.15 (transparent) gesetzt. Die Farbe wird ausgebleicht.
+
+Zweck: Fokus auf eine Linie, ohne den Kontext der anderen zu verlieren.
+
+Trend-Sync: Wenn die Hauptlinie "geghostet" wird, wird auch ihre Trendlinie automatisch transparent.
+
+C. Dynamische Aggregation (Granularität)
+
+Der Nutzer muss die Datenauflösung ändern können, ohne die Datei neu zu laden.
+
+Input: Rohdaten (Täglich).
+
+Logik:
+
+Woche: Gruppierung nach Kalenderwoche (ISO 8601).
+
+Monat: Gruppierung nach YYYY-MM.
+
+Mathematik:
+
+Summierbare Metriken (Klicks, Umsatz): SUM().
+
+Verhältnis-Metriken (CTR, Conversion Rate): AVG() oder Neuberechnung (SUM(Clicks) / SUM(Impr)).
+
+D. Smart Gap Filling
+
+CSV-Daten haben oft Lücken (z.B. keine Daten am Wochenende).
+
+Das System muss fehlende Datumswerte im gewählten Zeitraum erkennen.
+
+Interpolation: Lineares Auffüllen von Lücken für eine saubere Graphen-Darstellung, oder Auffüllen mit 0 (konfigurierbar).
+
+4. Technische Anforderungen (Tech Stack)
+
+Um dies als client-seitige Anwendung (kein Server notwendig, Datenschutz-freundlich) zu bauen:
+
+Core Framework: HTML5 + Vanilla JS (oder React/Vue für State Management).
+
+Styling: Tailwind CSS (via CDN für Standalone oder Build-Process).
+
+CSV Parsing: PapaParse (Robust, schnell, stream-fähig).
+
+ZIP Handling: JSZip.
+
+Charting Engine: Chart.js (Canvas-basiert, performant).
+
+Chart Plugins:
+
+chartjs-plugin-datalabels (für % in Donuts).
+
+chartjs-adapter-date-fns (für Zeitachsen).
+
+5. Erweiterungsmöglichkeiten (Roadmap)
+
+Export: Button zum Speichern des aktuellen Dashboard-Status als PDF oder PNG.
+
+Schema-Editor: Ein Modal, in dem der Nutzer zuweisen kann: "Spalte A ist Datum", "Spalte B ist Klicks".
+
+Vergleichs-Modus: Hochladen von zwei Zeiträumen (ZIP A und ZIP B) und Darstellung der Delta-Werte ("Vergleich zum Vormonat").
